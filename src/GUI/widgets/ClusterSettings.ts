@@ -5,6 +5,7 @@ import { VCluster } from "../../visualElements/vCluster";
 import { VGeoCluster } from "../../visualElements/vGeoCluster";
 import { createElement, createInputElement, createSelectElement, updateSelectOptions } from "../DOM/DOMUtils";
 import { Mapper } from "../../utilities/mapper";
+import { TransFactory } from "../../factories/transformerFactory";
 /**
  * GUI widget for controlling cluster settings such as dimension, time, zoom direction, and color transform.
  * It provides a graphic user interface for interacting with VCluster instances and Sorting Lists.
@@ -32,7 +33,7 @@ export class ClusterSettings {
   ) {
     this.levels = this.getDepth(vCluster.cluster.dimensions);
 
-    if (vCluster.cluster.type == "geo" || vCluster.cluster.type == 'carto') this.levels -= 1;
+    if (vCluster.cluster.type == "geo" || vCluster.cluster.type == "carto") this.levels -= 1;
 
     this.dimensionViewModels = this.makeDimensionControlViewModels();
     this.dimensionControls = this.makeDimensionControls("CSSelect", updateVCluster);
@@ -86,15 +87,10 @@ export class ClusterSettings {
    *   construction of this ClusterSettings instance.
    */
   public makeElementsForVClusterUpdate(vCluster: VCluster) {
-     if (vCluster instanceof VGeoCluster) {
-    return this.makeContainer("CSContainer", this.makeTitle(vCluster.cluster.label!, "CSTitle"), this.makeControl("Dimension", "CSControl", ...this.dimensionControls), this.makeControl("Period", "CSControl selectElementFlex", this.timeControl), this.makeControl("Zoom Direction", "CSControl selectElementFlex", this.makeZoomDirectionControl("CSDropSelect")), this.makeControl("Color", "CSControl", ...this.colorControls), createElement("hr", { border: "1px solid rgba(110, 117, 124)" }));
+    if (vCluster instanceof VGeoCluster) {
+      return this.makeContainer("CSContainer", this.makeTitle(vCluster.cluster.label!, "CSTitle"), this.makeControl("Dimension", "CSControl", ...this.dimensionControls), this.makeControl("Period", "CSControl selectElementFlex", this.timeControl), this.makeControl("Zoom Direction", "CSControl selectElementFlex", this.makeZoomDirectionControl("CSDropSelect")), this.makeControl("Color", "CSControl", ...this.colorControls), createElement("hr", { border: "1px solid rgba(110, 117, 124)" }));
     } else {
-      return this.makeContainer(
-        "CSContainer",
-        this.makeTitle(vCluster.cluster.label!, "CSTitle"),
-        this.makeControl("Zoom Direction", "CSControl selectElementFlex", this.makeZoomDirectionControl("CSDropSelect")),
-        this.makeControl("Color", "CSControl", ...this.colorControls),
-        createElement("hr", { border: "1px solid rgba(110, 117, 124)" }));
+      return this.makeContainer("CSContainer", this.makeTitle(vCluster.cluster.label!, "CSTitle"), this.makeControl("Zoom Direction", "CSControl selectElementFlex", this.makeZoomDirectionControl("CSDropSelect")), this.makeControl("Color", "CSControl", ...this.colorControls), createElement("hr", { border: "1px solid rgba(110, 117, 124)" }));
     }
   }
 
@@ -277,9 +273,9 @@ export class ClusterSettings {
   /**
    * Build a list of dimension view models for the chained dimension selectors.
    *
-   * A dimension view model here is a representation built from the dimensions node loaded from 
-   * the JSON file that can be used to populate one of the hierarchical dimension selection 
-   * controls. Each node in the model contains the children used for the next level of selector 
+   * A dimension view model here is a representation built from the dimensions node loaded from
+   * the JSON file that can be used to populate one of the hierarchical dimension selection
+   * controls. Each node in the model contains the children used for the next level of selector
    * options.
    *
    * The method walks down the first child of each category starting from the
@@ -475,11 +471,25 @@ export class ClusterSettings {
     };
   }
 
+  /**
+   * CReates the zoom direction control listener for the cluster settings UI.
+   * When the user changes the zoom direction select, this listener updates the vCluster's zoomDirection property.
+   * If the vCluster is a VGeoCluster, it simply sets the zoomDirection.
+   * If it's a VCluster, it also activates or deactivates the associated Transformer based on the selected value.
+   * @returns HTMLSelectElement
+   */
   private zoomControlListener(): Partial<HTMLSelectElement> {
     return {
       onchange: (e) => {
         if (this.vCluster instanceof VGeoCluster) {
-          this.vCluster.zoomDirection = Number((e.target as HTMLSelectElement).value);
+          this.vCluster.zoomDirection = Number((e.target as HTMLSelectElement).value) as 0 | 1 | -1;
+        } else if (this.vCluster instanceof VCluster) {
+          if ((e.target as HTMLSelectElement).value == "0") {
+            TransFactory.getTransformerByVClusterID(this.vCluster.cluster.id)?.setActive(false);
+          } else {
+            TransFactory.getTransformerByVClusterID(this.vCluster.cluster.id)?.setActive(true);
+            this.vCluster.zoomDirection = Number((e.target as HTMLSelectElement).value) as 0 | 1 | -1;
+          }
         }
       },
     };

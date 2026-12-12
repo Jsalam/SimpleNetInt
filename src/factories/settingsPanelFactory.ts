@@ -108,14 +108,23 @@ export class SettingsPanelFactory {
 
   /*  Public methods  */
   public static makeHTMLcontainer() {
+    let set = createElement("div", { position: "absolute", left: "0", top: "10px", height: "30px", width: "250px", overflowY: "scroll", overflowX: "hidden", scrollbarWidth: "none" });
+    let toggle = createElement("div", {
+      width: "100%",
+      height: "30px",
+    },'title menuTitle widgetsTitle');
+    toggle.innerHTML = "Space Settings";
+    toggle.onclick = () => {
+      set.style.height = set.style.height === "30px" ? "100%" : "30px";
+    }
     let tmp = createElement("div", {
-      position: "absolute",
-      left: "0",
-      top: "10px",
+      // position: "absolute",
+      // left: "0",
+      // top: "10px",
       // bottom: "0",
       width: "250px",
       overflowY: "scroll",
-      overflowX:'hidden',
+      overflowX: "hidden",
       scrollbarWidth: "none",
       height: "80%",
     });
@@ -131,8 +140,10 @@ export class SettingsPanelFactory {
     };
     // add an id to this container
     tmp.id = "cSettingsMain";
+    set.appendChild(toggle);
+    set.appendChild(tmp);
 
-    document.querySelector("#model")!.append(tmp);
+    document.querySelector("#model")!.append(set);
     return tmp;
   }
 

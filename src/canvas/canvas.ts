@@ -50,7 +50,7 @@ export class Canvas {
     this.currentBackground = 50;
 
     // The scale of our world
-    this._zoom = 1;
+    // this._zoom = 1;
 
     // A vector to store the offset
     this._offset = gp5.createVector(0, 0, 0);
@@ -107,19 +107,13 @@ export class Canvas {
     this.observers = this.observers.filter(function (subscriber) {
       let rtn = true;
       // Filter edges
-      if (
-        (obj instanceof VEdge && subscriber instanceof VEdge) ||
-        subscriber instanceof Edge
-      ) {
+      if ((obj instanceof VEdge && subscriber instanceof VEdge) || subscriber instanceof Edge) {
         if (EdgeFactory.compareEdges(subscriber, obj as VEdge)) {
           rtn = false;
         }
       }
       // Filter nodes
-      if (
-        (obj instanceof VNode && subscriber instanceof VNode) ||
-        subscriber instanceof Node
-      ) {
+      if ((obj instanceof VNode && subscriber instanceof VNode) || subscriber instanceof Node) {
         if ((obj as VNode).node.idCat === (subscriber as VNode).node.idCat) {
           rtn = false;
         }
@@ -158,22 +152,8 @@ export class Canvas {
     });
   }
 
-  static initGrid(
-    org: Vector,
-    width: number,
-    height: number,
-    hPartitions: number,
-    vPartitions: number,
-    scaleFactor: number,
-  ) {
-    this.grid = new Grid(
-      org,
-      width,
-      height,
-      hPartitions,
-      vPartitions,
-      scaleFactor,
-    );
+  static initGrid(org: Vector, width: number, height: number, hPartitions: number, vPartitions: number, scaleFactor: number) {
+    this.grid = new Grid(org, width, height, hPartitions, vPartitions, scaleFactor);
   }
 
   /**
@@ -202,43 +182,31 @@ export class Canvas {
     }
 
     // push transformations
-   // TransFactory.pushVClusters();
+    TransFactory.pushVClusters();
 
     VGeoCluster.pixelTarget.background(0, 0, 0, 0);
     VGeoCluster.idTarget.background(0, 0, 0, 0);
 
-    // show observers
-    this.observers.forEach((element) => {
-      if (element instanceof VCluster) {
-        // if (element instanceof VNode) {
-        //     this.transformAndShowVNodes(element, gp5);
-        // } else {
-        element.show(gp5);
-        // }
-      }
-      // else {
-      //     element.show(gp5);
-      // }
+    // get VCluster observers
+    const vClusters = this.observers.filter((element): element is VCluster => element instanceof VCluster);
+
+    // show vClusters
+    vClusters.forEach((element) => {
+      element.show(gp5);
     });
 
     gp5.image(VGeoCluster.pixelTarget, 0, 0);
     VGeoCluster.detectHitAsync();
 
-    this.observers.forEach((element) => {
-      if (element instanceof VNode || element instanceof VEdge) {
-        // if (element instanceof VNode) {
-        //     this.transformAndShowVNodes(element, gp5);
-        // } else {
-        element.show(gp5);
-        // }
-      }
-      // else {
-      //     element.show(gp5);
-      // }
+    const vNodesAndEdges = this.observers.filter((element): element is VNode | VEdge => element instanceof VNode || element instanceof VEdge);
+    vNodesAndEdges.forEach((element) => {
+      element.show(gp5);
     });
 
     // pop transformations
-   //  TransFactory.popVClusters();
+    TransFactory.popVClusters();
+
+    TransFactory.displayStatus(gp5.createVector(gp5.mouseX, gp5.mouseY), gp5);
 
     // show EdgeFactory Buffer
     if (EdgeFactory._vEdgeBuffer) EdgeFactory._vEdgeBuffer.show(gp5);
@@ -305,9 +273,7 @@ export class Canvas {
     TransFactory.reset();
     SettingsPanelFactory.reset();
     LegendFactory.reset();
-    const vNodeObservers = Canvas.observers.filter(
-      (observer): observer is VNode => observer instanceof VNode,
-    );
+    const vNodeObservers = Canvas.observers.filter((observer): observer is VNode => observer instanceof VNode);
     for (const element of vNodeObservers) {
       element.transformed = false;
     }
@@ -317,28 +283,28 @@ export class Canvas {
    * Zoom_in keyboard
    * @param val
    */
-  static zoomIn(val: number) {
-    this._zoom += val;
-  }
+  // static zoomIn(val: number) {
+  //   this._zoom += val;
+  // }
 
   /**
    * Zoom out keyboard
    * @param val
    */
-  static zoomOut(val: number) {
-    this._zoom -= val;
-    if (this._zoom < 0.1) {
-      this._zoom = 0.1;
-    }
-  }
+  // static zoomOut(val: number) {
+  //   this._zoom -= val;
+  //   if (this._zoom < 0.1) {
+  //     this._zoom = 0.1;
+  //   }
+  // }
 
   /**
    * Returns the current zoom value
    * @return current zoom value
    */
-  static getZoomValue() {
-    return this._zoom;
-  }
+  // static getZoomValue() {
+  //   return this._zoom;
+  // }
 
   /**
    * Returns the current mouse coordinates in the transformed canvas
@@ -387,28 +353,7 @@ export class Canvas {
             translate(${pos.x}px, ${pos.y}px)
             translateX(-100%)
         `;
-    this.valuesEl.textContent =
-      "Mouse on canvas: x: " +
-      Canvas._mouse.x.toFixed(1) +
-      ", y: " +
-      Canvas._mouse.y.toFixed(2) +
-      "' z:" +
-      Canvas._mouse.z.toFixed(2) +
-      "\n" +
-      "Zoom: " +
-      this._zoom.toFixed(1) +
-      "\n" +
-      "Offset: " +
-      this._offset +
-      "\n" +
-      "startOffset: " +
-      this._startOffset +
-      "\n" +
-      "endOffset: " +
-      this._endOffset +
-      "\n" +
-      "Frame rate: " +
-      gp5.nf(gp5.frameRate(), 2, 1);
+    this.valuesEl.textContent = "Mouse on canvas: x: " + Canvas._mouse.x.toFixed(1) + ", y: " + Canvas._mouse.y.toFixed(2) + "' z:" + Canvas._mouse.z.toFixed(2) + "\n" + "Zoom: " + this._zoom.toFixed(1) + "\n" + "Offset: " + this._offset + "\n" + "startOffset: " + this._startOffset + "\n" + "endOffset: " + this._endOffset + "\n" + "Frame rate: " + gp5.nf(gp5.frameRate(), 2, 1);
   }
 
   static hideLegend() {
@@ -593,8 +538,8 @@ export class Canvas {
     const amnt = evt.deltaY < 0 ? 1.02 : 0.98;
 
     // Zoom by amount about point.
-    //  TransFactory.zoom(amnt);
-    TransFactory.crissCross(amnt);
+   // TransFactory.zoom(amnt);
+    //TransFactory.crissCross(amnt);
     // TODO: consolidate the logic here
     for (const cluster of ClusterFactory.vClusters) {
       cluster.applyZoom(evt.deltaY < 0 ? 1 : -1);
@@ -615,12 +560,7 @@ export class Canvas {
       }
     }
     // Control of zoom with keyboard
-    if (k.shiftKey && k.key == "+") {
-      this.zoomIn(0.1);
-    } else if (k.shiftKey && (k.key == "_" || k.key == "-")) {
-      this.zoomOut(0.1);
-      // Restore initial values
-    } else if (k.shiftKey && (k.key == "r" || k.key == "R")) {
+    if (k.shiftKey && (k.key == "r" || k.key == "R")) {
       this.reset();
     } else if (k.shiftKey && (k.key == "e" || k.key == "E")) {
       // delete last edge

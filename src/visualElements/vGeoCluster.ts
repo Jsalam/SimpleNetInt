@@ -88,7 +88,7 @@ export class VGeoCluster extends VCluster {
   }
 
   /**
-   * Creates a shape from coordinates projected on the mercator projection ans stores it in the pixelTarget buffer
+   * Creates a shape from coordinates projected on the mercator projection and stores it in the pixelTarget buffer
    * @param {*} geom
    * @param {*} center
    * @param {*} scale
@@ -336,12 +336,6 @@ export class VGeoCluster extends VCluster {
     checkSyncStatus();
   }
 
-  // static applyZoom(direction: 1 | -1) {
-  //   for (const vCluster of this.all) {
-  //     if (vCluster.zoomDirection != 0) vCluster.scale *= vCluster.zoomDirection == direction ? 1.02 : 0.98;
-  //   }
-  // }
-
   numFeatures = 1;
   featureIndexByGeocode: Record<string, number> = {};
   centroidByGeocode: Record<string, Vector> = {};
@@ -376,8 +370,8 @@ export class VGeoCluster extends VCluster {
   mouseY_object: number | undefined;
 
   index: number;
-  scale: 1 | -1 = 1;
-  zoomDirection = 1;
+  scale: number = 1;
+  zoomDirection: -1 | 1 | 0 = 1;
   scalarTransform: "linear" | "log" | "sqrt" = "linear";
 
   /**
@@ -437,12 +431,9 @@ export class VGeoCluster extends VCluster {
     );
 
     const geoJsonUrl = "./files/Cartographies/" + cartography;
-
     const [xMin, yMax] = VGeoCluster.projectMercator(bbox[0], bbox[1]);
     const [xMax, yMin] = VGeoCluster.projectMercator(bbox[2], bbox[3]);
-
     const center = gp5.createVector((xMin + xMax) / 2, (yMin + yMax) / 2);
-
     const scale = Math.min((VGeoCluster.width - 2 * VGeoCluster.PADDING) / (xMax - xMin), (VGeoCluster.height - 2 * VGeoCluster.PADDING) / (yMax - yMin));
 
     if (cluster.nodes) {
@@ -952,20 +943,24 @@ export class VGeoCluster extends VCluster {
     buffer.model(geometry);
   }
 
-  show(renderer: p5) {
+  show() {
     if (!this.visible) return;
     // super.show(renderer);
     // this.handleEvents();
     if (this.clusterGeometry && this.secondaryClusterGeometry) {
+      //Render the primary cluster geometry using the configured palette.
       if (this.pixelShader) {
         VGeoCluster.pixelTarget.texture(this._palette);
         this.renderToBuffer(VGeoCluster.pixelTarget, this.clusterGeometry, this.pixelShader);
       }
+
+      // Clear the pixel target before rendering the secondary geometry's outline.
       if (this.outlineShader) {
-        // TODO: comments
         VGeoCluster.pixelTarget.fill(0);
         this.renderToBuffer(VGeoCluster.pixelTarget, this.secondaryClusterGeometry, this.outlineShader);
       }
+
+      // Render to the ID target so feature IDs can be resolved on interaction.
       if (this.idShader) {
         this.renderToBuffer(VGeoCluster.idTarget, this.clusterGeometry, this.idShader);
       }

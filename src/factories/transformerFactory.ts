@@ -25,8 +25,8 @@ export class TransFactory {
   static initTransformer(vC: VCluster) {
     let temp = new Transformer(vC);
 
-    // disable transformations
-    temp.active = false;
+    // enable transformations
+    temp.setActive(true);
 
     // add to collection
     TransFactory.transformers.push(temp);
@@ -41,6 +41,10 @@ export class TransFactory {
     }
   }
 
+  /**
+   * 
+   * @param amnt @deprecated
+   */
   static crissCross(amnt: number) {
     for (let index = 0; index < TransFactory.transformers.length; index++) {
       const transformer = TransFactory.transformers[index];

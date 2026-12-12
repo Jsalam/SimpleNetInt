@@ -27,8 +27,8 @@ export class VCluster extends Button implements Observer {
   legend: ClusterLegend;
   scalarTransform: "linear" | "log" | "sqrt" = "linear";
   mappingDomain: "absolute" | "relative" = "absolute";
-  scale: 1 | -1 = 1;
-  zoomDirection = 1;
+  scale: number = 1;
+  zoomDirection: 0 | 1 | -1 = 1;
 
   boundingBox: [number, number, number, number] = [0, 0, 0, 0];
 
@@ -153,7 +153,14 @@ export class VCluster extends Button implements Observer {
   highlight(vNode: VNode) {}
 
   applyZoom(direction: 1 | -1) {
-    if (this.zoomDirection != 0) this.scale *= this.zoomDirection == direction ? 1.02 : 0.98;
+    // if zoom not on hold. See ClusterSettings.ts zoomControlListener() .
+    if (this.zoomDirection != 0) {
+      if (this.zoomDirection == direction) {
+        this.scale *= 1.02;
+      } else {
+        this.scale *= 0.98;
+      }
+    }
   }
 
   show(renderer: p5) {

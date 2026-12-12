@@ -94,7 +94,7 @@ export class ClusterFactory {
       let palette = ColorFactory.getCategoricalPalette("palette" + (index + 1));
 
       // vCluster instantiation
-      let tmp: any;
+      let tmp: VGeoCluster | VCluster;
       if (cluster.type === "geo" || cluster.type ==="carto") {
         tmp = new VGeoCluster(
           cluster,
@@ -116,11 +116,8 @@ export class ClusterFactory {
       SettingsPanelFactory.add(tmp, true);
 
       // set the VCluster transformer from data imported
-      if (
-        TransFactory.getTransformerByVClusterID(
-          ClusterFactory.clusters[index].id,
-        ).initFromDataValues(data[index])
-      ) {
+      let clusterID = ClusterFactory.clusters[index].id;
+      if ( TransFactory.getTransformerByVClusterID(clusterID).initFromDataValues(data[index]) ) {
         // set the transformed values VCluster transformer from data imported
         for (const vNode of tmp.vNodes) {
           vNode.transformed = true;
@@ -200,7 +197,7 @@ export class ClusterFactory {
     this.makeNodes(cluster, data);
     ClusterFactory.clusters.push(cluster);
     // global function from addClusterModalForm.js
-    addClusterToModalFormList(data.clusterID, data.clusterLabel);
+    //addClusterToModalFormList(data.clusterID, data.clusterLabel);
     //console.log("Cluster added. Total: " + ClusterFactory.clusters.length)
   }
 

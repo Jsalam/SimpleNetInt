@@ -39,8 +39,8 @@ export class VNode extends Button {
   shiftPos: Vector;
   vConnectors: VConnector[];
   vConnectorsGap: number;
-  keyP_Down: boolean;
-  keyD_Down: boolean;
+  keyP_Down: boolean; // select propagation node origin
+  keyD_Down: boolean; // delete last edge
   tr: Transformer | undefined;
   labelEl: HTMLElement | undefined;
   descriptionEl: HTMLElement | undefined;
@@ -309,10 +309,13 @@ export class VNode extends Button {
   /*** SHOW FUNCTIONS */
   show(renderer: p5) {
     // Do not show the nodes with no connectors if the user make that choice in the GUI
-    if (this.vConnectors.length < Number(DOM.sliders.nodeConnectorFilter.value) || this.node.getDegree() < Number(DOM.sliders.nodeDegreeFilter.value)) {
+    const visibilityByConnectors = this.vConnectors.length < Number(DOM.sliders.nodeConnectorFilter.value);
+    const visibilityByDegree = this.node.getDegree() < Number(DOM.sliders.nodeDegreeFilter.value);
+
+    this.visible = true;
+
+    if (visibilityByConnectors || visibilityByDegree) {
       this.visible = false;
-    } else {
-      this.visible = true;
     }
 
     if (this.visible && this.parentVCluster?.visible) {
@@ -324,18 +327,18 @@ export class VNode extends Button {
       this.node.filterConnectors();
 
       // get the visual properties
-      const pal2 = ColorFactory.getCategoricalPalette("palette2");
-      let fillColors = this._getFillColor(this.color!);//this._getFillColor(ColorFactory.getColor(pal2, Number(this.node.idCat.cluster)));
+      let fillColors = this._getFillColor(this.color!);
       this.strokeColor = this._getStrokeColor(this.color!);
       let strokeWeight = this._getStrokeWeight();
 
       // assign colors
-      renderer.fill(fillColors.fill);
+       renderer.fill(fillColors.fill);
       if (typeof this.strokeColor === "string") {
         renderer.stroke(gp5.color(this.strokeColor));
       } else if (this.strokeColor) {
         renderer.stroke(this.strokeColor);
       }
+
       renderer.strokeWeight(strokeWeight);
 
       // draw shape
@@ -348,6 +351,7 @@ export class VNode extends Button {
       if (this.transformed) {
         this.diam = this.width * this.tr.scaleFactor * this.localScale!;
       }
+
       let newPos = p5.Vector.add(this.pos!, this.shiftPos);
 
       this.updateConnectorsCoords(newPos, this.width);
