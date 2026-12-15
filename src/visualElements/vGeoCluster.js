@@ -330,12 +330,12 @@ class VGeoCluster extends vCluster_1.VCluster {
         };
         checkSyncStatus();
     }
-    static applyZoom(direction) {
-        for (const vCluster of this.all) {
-            if (vCluster.zoomDirection != 0)
-                vCluster.scale *= vCluster.zoomDirection == direction ? 1.02 : 0.98;
-        }
-    }
+    // static applyZoom(direction) {
+    //     for (const vCluster of this.all) {
+    //         if (vCluster.zoomDirection != 0)
+    //             vCluster.scale *= vCluster.zoomDirection == direction ? 1.02 : 0.98;
+    //     }
+    // }
     numFeatures = 1;
     featureIndexByGeocode = {};
     centroidByGeocode = {};

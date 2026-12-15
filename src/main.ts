@@ -15,12 +15,9 @@ import "./styleSortingList.css";
 // @ts-ignore
 import "./styleClusterSettings.css";
 // @ts-ignore
-import "./styleLegend.css"
+import "./styleLegend.css";
 
-export const gp5 = new p5(
-  main,
-  document.querySelector("#model") as HTMLElement,
-);
+export const gp5 = new p5(main, document.querySelector("#model") as HTMLElement);
 
 // main function
 function main(p5: p5) {
@@ -86,8 +83,9 @@ function main(p5: p5) {
       DOM.event = undefined;
     }
 
-    // Canvas own transformations
-    Canvas.transform();
+    // Canvas own transformations. This essentially positions the mouse on canvas after transformations 
+    // but it does not affect the transformations inside VClusters
+    Canvas.transform(); 
     Canvas.render();
 
     // Canvas.originCrossHair();
@@ -99,10 +97,7 @@ function main(p5: p5) {
     // draw canvas status
     if (DOM.showInstructions) {
       Canvas.showInstructions(gp5.createVector(window.innerWidth - 50, 20), gp5);
-      Canvas.displayValues(
-        gp5.createVector(window.innerWidth - 50, window.innerHeight - 150),
-        gp5,
-      );
+      Canvas.displayValues(gp5.createVector(window.innerWidth - 50, window.innerHeight - 150), gp5);
     } else {
       Canvas.hideLegend();
       Canvas.hideValues();

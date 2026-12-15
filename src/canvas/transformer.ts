@@ -7,12 +7,17 @@ import { Vector } from "p5";
 import { VCluster } from "../visualElements/vCluster";
 import { CustomEvent } from "../types";
 import { Canvas } from "./canvas";
-import gp5 from "p5";
 import { VNode } from "../visualElements/vNode";
 
 export interface TransformerInit {
   matrixComponents?: string;
   scaleFactor?: number;
+}
+
+export interface ViewportState {
+  matrix: mat2d;
+  minScale: number;
+  maxScale: number;
 }
 
 export class Transformer {
@@ -23,6 +28,7 @@ export class Transformer {
   transformed: boolean;
   active: boolean;
   needsUpdate: boolean;
+  private pushedVCluster: VCluster | null = null;
 
   constructor(vCluster: VCluster) {
     // The cluster this transformer is associated with
@@ -67,10 +73,12 @@ export class Transformer {
       // Keyboard events
     } else if (data.event instanceof KeyboardEvent) {
       if (data.type == "keydown") {
-        if (data.event.key == this.vCluster.cluster.id) {
-          this.active = !this.active;
-          handled = true;
-        }
+        // This is not needed anymore. The activivation is made with the mouse selecting 
+        // a dropdown option in the Space Settings menu. Dic 2026
+        // if (data.event.key == this.vCluster.cluster.id) {
+        //   this.active = !this.active;
+        //   handled = true;
+        // }
       }
       if (data.type == "keyup") {
       }
@@ -95,25 +103,31 @@ export class Transformer {
       let tmp: number[] = [];
       glMatrix.vec2.transformMat2d(tmp as vec2, [vN.pos!.x, vN.pos!.y], this.invert);
       glMatrix.vec2.transformMat2d(tmp as vec2, tmp as vec2, this.transform);
-      vN.pos!.set(tmp);
+       vN.pos!.set(tmp);
       vN.transformed = this.transformed;
     }
 
     this._getInvert();
     this.needsUpdate = false;
+    this.pushedVCluster = vC;
   }
 
   popVCluster(vCluster?: VCluster) {
+
     let vC = vCluster;
     // if missing parameter
     if (!vC) vC = this.vCluster;
+
+    // Only undo a cluster transform that was applied by the matching push.
+    if (this.pushedVCluster !== vC) return;
 
     for (let i = 0; i < vC.vNodes.length; i++) {
       let vN = vC.vNodes[i];
       let tmp: number[] = [];
       glMatrix.vec2.transformMat2d(tmp as vec2, [vN.pos!.x, vN.pos!.y], this.invert);
-      vN.pos!.set(tmp);
+       vN.pos!.set(tmp);
     }
+     this.pushedVCluster = null;
   }
 
   /** Applies the last computed tranformation to the given vectors */
@@ -151,7 +165,8 @@ export class Transformer {
 
     if (!point) {
       // Point to scale about.
-      point = glMatrix.vec2.fromValues(Canvas._mouse.x, Canvas._mouse.y);
+        point = glMatrix.vec2.fromValues(Canvas._mouse.x, Canvas._mouse.y);
+      //point = glMatrix.vec2.fromValues(300, 300);
     }
 
     if (this.active) {
@@ -216,4 +231,134 @@ export class Transformer {
     }
     return rtn;
   }
+
+  /*********** THESE ARE COMING FROM GEMIINI. THEY ARE AN OPTION TO zoom() 
+   ***********  Dec 12 2026
+  */
+
+  /**
+   * Zooms a gl-matrix mat2d around a screen-space point (px, py).
+   * Matrix composition: M_next = T(px, py) * S(s, s) * T(-px, -py) * M_prev
+   */
+  // zoomAtPoint(current: mat2d, px: number, py: number, zoomFactor: number, minScale = 0.1, maxScale = 20, out: mat2d = mat2d.create()): mat2d {
+  //   const currentScale = Math.hypot(current[0], current[1]);
+  //   const nextScale = currentScale * zoomFactor;
+
+  //   const clampedFactor = nextScale < minScale ? minScale / currentScale : nextScale > maxScale ? maxScale / currentScale : zoomFactor;
+
+  //   if (clampedFactor === 1) {
+  //     return mat2d.copy(out, current);
+  //   }
+
+  //   const zoomStep = mat2d.create();
+  //   mat2d.translate(zoomStep, zoomStep, [px, py]);
+  //   mat2d.scale(zoomStep, zoomStep, [clampedFactor, clampedFactor]);
+  //   mat2d.translate(zoomStep, zoomStep, [-px, -py]);
+
+  //   return mat2d.multiply(out, zoomStep, current);
+  // }
+
+  /**
+   * Pans a gl-matrix mat2d by a screen-space delta (dx, dy).
+   * Pre-multiplies translation so panning tracks 1:1 with the cursor regardless of current zoom/rotation.
+   * Matrix composition: M_next = T(dx, dy) * M_prev
+   */
+  // panBy(current: mat2d, dx: number, dy: number, out: mat2d = mat2d.create()): mat2d {
+  //   if (out !== current) {
+  //     mat2d.copy(out, current);
+  //   }
+  //   out[4] += dx;
+  //   out[5] += dy;
+  //   return out;
+  // }
+
+  /**
+   * Converts screen/canvas coordinates to world coordinates using mat2d.
+   */
+  // screenToWorld(matrix: mat2d, screenX: number, screenY: number, out: vec2 = vec2.create()): vec2 {
+  //   const inv = mat2d.invert(mat2d.create(), matrix);
+  //   if (!inv) {
+  //     return vec2.set(out, screenX, screenY);
+  //   }
+  //   return vec2.transformMat2d(out, [screenX, screenY], inv);
+  // }
+
+  /**
+   * Attaches both wheel-to-zoom and pointer-drag panning to an HTMLCanvasElement.
+   * Returns a cleanup function to remove all event listeners.
+   */
+  // attachPanZoom(
+  //   canvas: HTMLCanvasElement,
+  //   state: ViewportState,
+  //   onTransformChange: (nextMatrix: mat2d) => void,
+  //   options: {
+  //     zoomIntensity?: number;
+  //     panButton?: number; // 0 = left click, 1 = middle click, 2 = right click
+  //   } = {},
+  // ): () => void {
+  //   const { zoomIntensity = 0.0015, panButton = 0 } = options;
+
+  //   let isDragging = false;
+  //   let lastX = 0;
+  //   let lastY = 0;
+
+  //   const getCanvasPoint = (clientX: number, clientY: number): [number, number] => {
+  //     const rect = canvas.getBoundingClientRect();
+  //     const scaleX = canvas.width / rect.width;
+  //     const scaleY = canvas.height / rect.height;
+  //     return [(clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY];
+  //   };
+
+  //   const handleWheel = (event: WheelEvent) => {
+  //     event.preventDefault();
+  //     const [mouseX, mouseY] = getCanvasPoint(event.clientX, event.clientY);
+  //     const zoomFactor = Math.exp(-event.deltaY * zoomIntensity);
+
+  //     this.zoomAtPoint(state.matrix, mouseX, mouseY, zoomFactor, state.minScale, state.maxScale, state.matrix);
+
+  //     onTransformChange(state.matrix);
+  //   };
+
+  //   const handlePointerDown = (event: PointerEvent) => {
+  //     if (event.button !== panButton) return;
+  //     isDragging = true;
+  //     [lastX, lastY] = getCanvasPoint(event.clientX, event.clientY);
+  //     canvas.setPointerCapture(event.pointerId);
+  //   };
+
+  //   const handlePointerMove = (event: PointerEvent) => {
+  //     if (!isDragging) return;
+  //     const [currentX, currentY] = getCanvasPoint(event.clientX, event.clientY);
+  //     const dx = currentX - lastX;
+  //     const dy = currentY - lastY;
+
+  //     lastX = currentX;
+  //     lastY = currentY;
+
+  //     this.panBy(state.matrix, dx, dy, state.matrix);
+  //     onTransformChange(state.matrix);
+  //   };
+
+  //   const stopDragging = (event: PointerEvent) => {
+  //     if (!isDragging) return;
+  //     isDragging = false;
+  //     if (canvas.hasPointerCapture(event.pointerId)) {
+  //       canvas.releasePointerCapture(event.pointerId);
+  //     }
+  //   };
+
+  //   canvas.addEventListener("wheel", handleWheel, { passive: false });
+  //   canvas.addEventListener("pointerdown", handlePointerDown);
+  //   canvas.addEventListener("pointermove", handlePointerMove);
+  //   canvas.addEventListener("pointerup", stopDragging);
+  //   canvas.addEventListener("pointercancel", stopDragging);
+
+  //   return () => {
+  //     canvas.removeEventListener("wheel", handleWheel);
+  //     canvas.removeEventListener("pointerdown", handlePointerDown);
+  //     canvas.removeEventListener("pointermove", handlePointerMove);
+  //     canvas.removeEventListener("pointerup", stopDragging);
+  //     canvas.removeEventListener("pointercancel", stopDragging);
+  //   };
+  // }
 }

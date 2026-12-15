@@ -511,9 +511,9 @@ class Canvas {
         const amnt = evt.deltaY < 0 ? 1.02 : 0.98;
         // Zoom by amount about point.
         //  TransFactory.zoom(amnt);
-        transformerFactory_1.TransFactory.crissCross(amnt);
+      //  transformerFactory_1.TransFactory.crissCross(amnt);
         // TODO: consolidate the logic here
-        vGeoCluster_1.VGeoCluster.applyZoom(evt.deltaY < 0 ? 1 : -1);
+       // vGeoCluster_1.VGeoCluster.applyZoom(evt.deltaY < 0 ? 1 : -1);
         this.renderGate = true;
     }
     static kPressed(k) {

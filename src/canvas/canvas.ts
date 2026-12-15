@@ -28,6 +28,7 @@ export class Canvas {
   static renderGate: boolean;
   static currentBackground: number;
   static _zoom: number;
+  static _zoomStep: number;
   static _offset: Vector;
   static _startOffset: Vector;
   static _endOffset: Vector;
@@ -50,7 +51,8 @@ export class Canvas {
     this.currentBackground = 50;
 
     // The scale of our world
-    // this._zoom = 1;
+    this._zoom = 1;
+    this._zoomStep = 0.001;
 
     // A vector to store the offset
     this._offset = gp5.createVector(0, 0, 0);
@@ -182,7 +184,7 @@ export class Canvas {
     }
 
     // push transformations
-    TransFactory.pushVClusters();
+     TransFactory.pushVClusters();
 
     VGeoCluster.pixelTarget.background(0, 0, 0, 0);
     VGeoCluster.idTarget.background(0, 0, 0, 0);
@@ -204,9 +206,9 @@ export class Canvas {
     });
 
     // pop transformations
-    TransFactory.popVClusters();
+     TransFactory.popVClusters();
 
-    TransFactory.displayStatus(gp5.createVector(gp5.mouseX, gp5.mouseY), gp5);
+    //TransFactory.displayStatus(gp5.createVector(gp5.mouseX, gp5.mouseY), gp5);
 
     // show EdgeFactory Buffer
     if (EdgeFactory._vEdgeBuffer) EdgeFactory._vEdgeBuffer.show(gp5);
@@ -214,28 +216,6 @@ export class Canvas {
     // Close gp5 render gate and set condition for grahics renderer
     this.graphicsRendered = false;
   }
-
-  /**
-   *This method applies the transformation in the class Transformer to nodes belonging to a specific cluster
-   * @param {Object} element An element from the canvas.observers collection
-   * @param {Object} renderer either gp5 or this.graphics
-   * @param {Integer} clusterID the cluster id
-   * NOTE: this method is deprecated. It was a work around to apply transformations on nodes but
-   * Wenqi found a better solution.
-   */
-  // static transformAndShowVNodes(element: VNode, renderer: p5) {
-  //   let transformer = TransformerFactory.get(element.node.idCat.cluster)!;
-
-  //   let vN = element;
-
-  //   // Applies transformation on the node
-  //   transformer.pushTo([vN.pos!]);
-
-  //   vN.show(renderer);
-
-  //   // Applies inverse transformation on the node
-  //   transformer.popTo([vN.pos!]);
-  // }
 
   /**
    * This method MUST be invoked iteratively to get a fresh mouseCoordinate.
@@ -280,33 +260,6 @@ export class Canvas {
   }
 
   /**
-   * Zoom_in keyboard
-   * @param val
-   */
-  // static zoomIn(val: number) {
-  //   this._zoom += val;
-  // }
-
-  /**
-   * Zoom out keyboard
-   * @param val
-   */
-  // static zoomOut(val: number) {
-  //   this._zoom -= val;
-  //   if (this._zoom < 0.1) {
-  //     this._zoom = 0.1;
-  //   }
-  // }
-
-  /**
-   * Returns the current zoom value
-   * @return current zoom value
-   */
-  // static getZoomValue() {
-  //   return this._zoom;
-  // }
-
-  /**
    * Returns the current mouse coordinates in the transformed canvas
    * @return current mouse coordinates in the transformed canvas
    */
@@ -314,13 +267,13 @@ export class Canvas {
     return Canvas._mouse;
   }
 
-  static translateOrigin(x: number, y: number) {
-    this.newOrigin = gp5.createVector(x, y);
-  }
+  // static translateOrigin(x: number, y: number) {
+  //   this.newOrigin = gp5.createVector(x, y);
+  // }
 
   static hideValues() {
     if (this.valuesEl) {
-      this.valuesEl.style.opacity = "0";
+      this.valuesEl.style.display = "none";
     }
   }
 
@@ -348,7 +301,7 @@ export class Canvas {
         containerEl.append(this.valuesEl);
       }
     }
-    this.valuesEl.style.opacity = "1";
+    this.valuesEl.style.display = "block";
     this.valuesEl.style.transform = `
             translate(${pos.x}px, ${pos.y}px)
             translateX(-100%)
@@ -428,6 +381,9 @@ export class Canvas {
     let htmlCanvas = document.getElementById("model")!;
     htmlCanvas.addEventListener("mousedown", Canvas.mPressed.bind(this));
     htmlCanvas.addEventListener("mouseup", Canvas.mReleased.bind(this));
+    // FIXME Dec 2026
+    // This mousemove keeps on invoking the applyZoom() of the vCluster
+    // there might be something with the event propagation
     htmlCanvas.addEventListener("mousemove", Canvas.mDragged.bind(this));
     htmlCanvas.addEventListener("click", Canvas.mClicked.bind(this));
     htmlCanvas.addEventListener("wheel", Canvas.mWheel.bind(this));
@@ -449,6 +405,7 @@ export class Canvas {
     if (Canvas.shiftDown) {
       gp5.cursor("grab");
     }
+
     if (
       !Canvas.notifyObservers({
         event: evt,
@@ -456,7 +413,7 @@ export class Canvas {
         pos: Canvas._mouse,
       })
     ) {
-      ClusterFactory.selectionStart = Canvas._mouse;
+      //  ClusterFactory.selectionStart = Canvas._mouse;
     }
   }
 
@@ -472,7 +429,7 @@ export class Canvas {
         pos: Canvas._mouse,
       })
     ) {
-      ClusterFactory.createSelection();
+      //  ClusterFactory.createSelection();
     }
   }
 
@@ -534,15 +491,12 @@ export class Canvas {
       pos: Canvas._mouse,
     });
 
-    // Amount to scale.
-    const amnt = evt.deltaY < 0 ? 1.02 : 0.98;
-
     // Zoom by amount about point.
-   // TransFactory.zoom(amnt);
-    //TransFactory.crissCross(amnt);
-    // TODO: consolidate the logic here
+    // Amount to scale.
+    const amnt = evt.deltaY < 0 ? this._zoomStep : -1 * this._zoomStep;
     for (const cluster of ClusterFactory.vClusters) {
-      cluster.applyZoom(evt.deltaY < 0 ? 1 : -1);
+      // Applies the amount of zoom to each cluster. The method internally calculates the zoom direction
+      cluster.applyZoom(amnt);
     }
 
     this.renderGate = true;

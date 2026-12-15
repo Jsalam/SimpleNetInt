@@ -14,6 +14,7 @@ import { Scale } from "chroma-js";
 import { ClusterFactory } from "../factories/clusterFactory";
 import { LegendFactory } from "../factories/legendFactory";
 import { ClusterLegend } from "../GUI/legends/ClusterLegend";
+import { VGeoCluster } from "./vGeoCluster";
 
 export class VCluster extends Button implements Observer {
   sortingWidget: SortingWidget | null = null;
@@ -152,14 +153,39 @@ export class VCluster extends Button implements Observer {
 
   highlight(vNode: VNode) {}
 
-  applyZoom(direction: 1 | -1) {
+  applyZoom(amount: number) {
+    // get the transformer
+    let tr = TransFactory.getTransformerByVClusterID(this.cluster.id);
+
     // if zoom not on hold. See ClusterSettings.ts zoomControlListener() .
     if (this.zoomDirection != 0) {
+      // define the mouse wheel direction
+      const direction: 1 | -1 = amount < 0 ? -1 : 1;
+      // This is a gate. Verify that the current direction remains the same
+      // as in the last draw() iteration
+      // *****
+      // FIXME Dic 2026
+      // The zoomDirection is affected by the user selection in the settings
+      // panel. at this point it does not work
       if (this.zoomDirection == direction) {
-        this.scale *= 1.02;
-      } else {
+
         this.scale *= 0.98;
+        tr.zoom(1 + amount);
+      } else {
+        // FIXME
+        // There is a conflict with this assigment. For the vCluster it needs to
+        // be enabled. For the vGeoCluster it needs to be dissabled.
+
+        if (this.constructor === VCluster) {
+          this.zoomDirection = direction;
+        }
+
+        tr.reset();
+        this.scale *= 1.02;
+        tr.zoom(1 + amount);
       }
+    } else {
+      tr.reset();
     }
   }
 

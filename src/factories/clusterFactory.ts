@@ -1,10 +1,7 @@
 import { ColorFactory } from "./colorFactory";
 import { VCluster } from "../visualElements/vCluster";
 import { Cluster } from "../graphElements/cluster";
-import {
-  addClusterToModalFormList,
-  clearClusterModalFormList,
-} from "../GUI/forms/addClusterModalForm";
+import { addClusterToModalFormList, clearClusterModalFormList } from "../GUI/forms/addClusterModalForm";
 import { TransFactory } from "./transformerFactory";
 import { Node, NodeInit } from "../graphElements/node";
 import { EdgeFactory } from "./edgeFactory";
@@ -95,19 +92,8 @@ export class ClusterFactory {
 
       // vCluster instantiation
       let tmp: VGeoCluster | VCluster;
-      if (cluster.type === "geo" || cluster.type ==="carto") {
-        tmp = new VGeoCluster(
-          cluster,
-          posX,
-          posY,
-          width,
-          height,
-          palette,
-          data[index].bbox!,
-          data[index].mapName!,
-          data[index].secondaryMapName!,
-          data[index].palette!,
-        ); //  /files/Cartographies/Brazil_Amazon.geojson
+      if (cluster.type === "geo" || cluster.type === "carto") {
+        tmp = new VGeoCluster(cluster, posX, posY, width, height, palette, data[index].bbox!, data[index].mapName!, data[index].secondaryMapName!, data[index].palette!); //  /files/Cartographies/Brazil_Amazon.geojson
       } else {
         tmp = new VCluster(cluster, posX, posY, width, height, palette);
       }
@@ -117,7 +103,7 @@ export class ClusterFactory {
 
       // set the VCluster transformer from data imported
       let clusterID = ClusterFactory.clusters[index].id;
-      if ( TransFactory.getTransformerByVClusterID(clusterID).initFromDataValues(data[index]) ) {
+      if (TransFactory.getTransformerByVClusterID(clusterID).initFromDataValues(data[index])) {
         // set the transformed values VCluster transformer from data imported
         for (const vNode of tmp.vNodes) {
           vNode.transformed = true;
@@ -139,29 +125,11 @@ export class ClusterFactory {
     let index = ClusterFactory.clusters.length - 1;
     let tmp;
     if (data.clusterType === "selection") {
-      tmp = new VSelectionCluster(
-        ClusterFactory.clusters[index],
-        15 + x * index,
-        10,
-        ClusterFactory.wdth,
-        ClusterFactory.hght,
-        ColorFactory.getCategoricalPalette("palette" + (index + 1)),
-      );
+      tmp = new VSelectionCluster(ClusterFactory.clusters[index], 15 + x * index, 10, ClusterFactory.wdth, ClusterFactory.hght, ColorFactory.getCategoricalPalette("palette" + (index + 1)));
     } else {
-      tmp = new VCluster(
-        ClusterFactory.clusters[index],
-        270 + x * index,
-        10,
-        ClusterFactory.wdth,
-        ClusterFactory.hght,
-        ColorFactory.getCategoricalPalette("palette" + (index + 1)),
-      );
+      tmp = new VCluster(ClusterFactory.clusters[index], 270 + x * index, 10, ClusterFactory.wdth, ClusterFactory.hght, ColorFactory.getCategoricalPalette("palette" + (index + 1)));
     }
-    SettingsPanelFactory.add(
-      tmp,
-      true,
-      document.getElementById("cSettingsMain")!,
-    );
+    SettingsPanelFactory.add(tmp, true, document.getElementById("cSettingsMain")!);
     Canvas.subscribe(tmp);
     ClusterFactory.vClusters.push(tmp);
     return tmp;
@@ -173,24 +141,14 @@ export class ClusterFactory {
    * @param {number} hght node height. only used whith rectangular node shape
    * @param {number} gutter gap between columns of clusters
    */
-  static initParameters(
-    wdth: number = 15,
-    hght: number = 15,
-    gutter: number = 150,
-  ) {
+  static initParameters(wdth: number = 15, hght: number = 15, gutter: number = 150) {
     ClusterFactory.wdth = wdth;
     ClusterFactory.hght = hght;
     ClusterFactory.gutter = gutter;
   }
 
   static instantiateCluster(data: ClusterInit) {
-    let cluster = new Cluster(
-      data.clusterID,
-      data.clusterType!,
-      data.timestamps,
-      data.dimensions,
-      data.lookupTable,
-    );
+    let cluster = new Cluster(data.clusterID, data.clusterType!, data.timestamps, data.dimensions, data.lookupTable);
 
     cluster.setLabel(data.clusterLabel);
     cluster.setDescription(data.clusterDescription);
@@ -357,12 +315,7 @@ export class ClusterFactory {
     gp5.stroke(255);
     gp5.strokeWeight(4);
     gp5.noFill();
-    gp5.rect(
-      Math.min(this.selectionEnd.x, this.selectionStart.x),
-      Math.min(this.selectionEnd.y, this.selectionStart.y),
-      Math.abs(this.selectionEnd.x - this.selectionStart.x),
-      Math.abs(this.selectionEnd.y - this.selectionStart.y),
-    );
+    gp5.rect(Math.min(this.selectionEnd.x, this.selectionStart.x), Math.min(this.selectionEnd.y, this.selectionStart.y), Math.abs(this.selectionEnd.x - this.selectionStart.x), Math.abs(this.selectionEnd.y - this.selectionStart.y));
     gp5.pop();
   }
 
@@ -376,13 +329,7 @@ export class ClusterFactory {
     const selectedVNodes: VNode[] = [];
     this.vClusters.forEach((cluster) => {
       cluster.vNodes.forEach((vNode) => {
-        if (
-          vNode.pos &&
-          vNode.pos.x >= minX &&
-          vNode.pos.x <= maxX &&
-          vNode.pos.y >= minY &&
-          vNode.pos.y <= maxY
-        ) {
+        if (vNode.pos && vNode.pos.x >= minX && vNode.pos.x <= maxX && vNode.pos.y >= minY && vNode.pos.y <= maxY) {
           selectedVNodes.push(vNode);
         }
       });
@@ -399,9 +346,7 @@ export class ClusterFactory {
       this.nextSelectionId++;
       selectionVCluster.boundingBox = [minX, minY, maxX - minX, maxY - minY];
       selectionVCluster.vNodes = selectedVNodes;
-      selectionVCluster.cluster.nodes = selectedVNodes.map(
-        (vNode) => vNode.node,
-      );
+      selectionVCluster.cluster.nodes = selectedVNodes.map((vNode) => vNode.node);
       selectedVNodes.forEach((vNode) => {
         vNode.parentVCluster = selectionVCluster;
       });

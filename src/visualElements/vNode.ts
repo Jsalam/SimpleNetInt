@@ -332,7 +332,7 @@ export class VNode extends Button {
       let strokeWeight = this._getStrokeWeight();
 
       // assign colors
-       renderer.fill(fillColors.fill);
+      renderer.fill(fillColors.fill);
       if (typeof this.strokeColor === "string") {
         renderer.stroke(gp5.color(this.strokeColor));
       } else if (this.strokeColor) {

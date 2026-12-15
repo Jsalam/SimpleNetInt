@@ -32,29 +32,29 @@ export class TransFactory {
     TransFactory.transformers.push(temp);
 
     // transformers listens to Cnavas events
-    Canvas.subscribe(temp);
+ //   Canvas.subscribe(temp);
   }
 
-  static zoom(amnt: number) {
-    for (const tr of TransFactory.transformers) {
-      tr.zoom(amnt);
-    }
-  }
+  // static zoom(amnt: number) {
+  //   for (const tr of TransFactory.transformers) {
+  //     tr.zoom(amnt);
+  //   }
+  // }
 
   /**
    * 
-   * @param amnt @deprecated
+   * 
    */
-  static crissCross(amnt: number) {
-    for (let index = 0; index < TransFactory.transformers.length; index++) {
-      const transformer = TransFactory.transformers[index];
-      if (index % 2 == 0) {
-        transformer.zoom(amnt);
-      } else {
-        transformer.zoom(1 / amnt);
-      }
-    }
-  }
+  // static crissCross(amnt: number) {
+  //   for (let index = 0; index < TransFactory.transformers.length; index++) {
+  //     const transformer = TransFactory.transformers[index];
+  //     if (index % 2 == 0) {
+  //       transformer.zoom(amnt);
+  //     } else {
+  //       transformer.zoom(1 / amnt);
+  //     }
+  //   }
+  // }
 
   static reset() {
     for (const tr of TransFactory.transformers) {
@@ -64,7 +64,7 @@ export class TransFactory {
 
   static pushVClusters() {
     for (const tr of TransFactory.transformers) {
-      tr.pushVCluster();
+       tr.pushVCluster();
     }
   }
 
